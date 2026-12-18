@@ -1,0 +1,251 @@
+{
+  "type": "Proposed",
+  "train": [
+    [
+      "M1",
+      2
+    ],
+    [
+      "M2",
+      1
+    ],
+    [
+      "M3",
+      1
+    ]
+  ],
+  "validation": [
+    [
+      "M4",
+      1
+    ],
+    [
+      "M4",
+      2
+    ],
+    [
+      "M4",
+      3
+    ],
+    [
+      "M5",
+      1
+    ],
+    [
+      "M5",
+      2
+    ],
+    [
+      "M5",
+      3
+    ]
+  ],
+  "holdout": [
+    "H1",
+    "H2"
+  ],
+  "holdout_seed_start": 2001,
+  "holdout_n": 97,
+  "width_target": 0.1,
+  "holdout_effects": [
+    "lag",
+    "noise",
+    "delay",
+    "drop",
+    "slip"
+  ],
+  "train_seeds": [
+    791,
+    792,
+    793
+  ],
+  "validation_seeds": [
+    841,
+    842,
+    843,
+    844,
+    845,
+    846
+  ],
+  "model": "corrected_delta",
+  "mode": "shared",
+  "smoother": "S1",
+  "effects": [
+    "lag"
+  ],
+  "budget": {
+    "pilot_candidates": 30,
+    "morris_trajectories": 10,
+    "morris_levels": 6,
+    "sobol_base": 128,
+    "sobol_factors": 2,
+    "population": 16,
+    "generations": 5,
+    "wall_cap_per_group_per_search_s": 3600,
+    "sobol_wall_cap_per_group_s": 18000,
+    "bootstrap_n": 2000
+  },
+  "defaults": "All remaining inputs fixed in configs/protocol.json and configs/controller.json. Bounds are engineering subranges of the v3 screening domains. Linear independent unit-hypercube mapping.",
+  "bounds": {
+    "speed": [
+      0.3,
+      0.5
+    ],
+    "reg_radius": [
+      0.6,
+      1.4
+    ],
+    "lookahead": [
+      0.38,
+      0.88
+    ],
+    "sim_time": [
+      1,
+      1.9
+    ],
+    "path_scale": [
+      14,
+      44
+    ],
+    "obstacle": [
+      0.02,
+      0.14
+    ],
+    "heuristic_weight": [
+      1,
+      1.18
+    ],
+    "cost_travel_multiplier": [
+      1,
+      3.5
+    ],
+    "cost_penalty": [
+      1.1,
+      3.5
+    ],
+    "primitive_radius_m": [
+      0.3,
+      0.45
+    ],
+    "temperature": [
+      0.15,
+      0.65
+    ],
+    "wz_std": [
+      0.25,
+      0.65
+    ],
+    "Kp": [
+      0.25,
+      0.85
+    ],
+    "R": [
+      0.1,
+      0.9
+    ],
+    "wv": [
+      0,
+      2
+    ],
+    "lambda_D": [
+      0,
+      2
+    ],
+    "lambda_S": [
+      0,
+      1.4
+    ]
+  },
+  "factors": {
+    "G1": [
+      "speed",
+      "sim_time",
+      "path_scale",
+      "obstacle"
+    ],
+    "G2": [
+      "speed",
+      "lookahead",
+      "reg_radius",
+      "heuristic_weight"
+    ],
+    "G3": [
+      "speed",
+      "sim_time",
+      "path_scale",
+      "heuristic_weight"
+    ],
+    "G4": [
+      "speed",
+      "temperature",
+      "wz_std",
+      "heuristic_weight"
+    ],
+    "G5": [
+      "speed",
+      "lookahead",
+      "reg_radius",
+      "cost_travel_multiplier"
+    ],
+    "G6": [
+      "speed",
+      "lookahead",
+      "cost_penalty",
+      "primitive_radius_m"
+    ],
+    "G7": [
+      "speed",
+      "Kp",
+      "R",
+      "wv"
+    ],
+    "G8": [
+      "speed",
+      "lookahead",
+      "lambda_D",
+      "lambda_S"
+    ],
+    "G9": [
+      "speed",
+      "temperature",
+      "lambda_D",
+      "lambda_S"
+    ]
+  },
+  "units": {
+    "speed": "m/s",
+    "lookahead": "m",
+    "reg_radius": "m",
+    "primitive_radius_m": "m",
+    "sim_time": "s",
+    "wz_std": "rad/s",
+    "R": "(s/rad)^2",
+    "Kp": "1",
+    "temperature": "plugin cost units",
+    "remaining": "dimensionless weights or plugin scales"
+  },
+  "engineering_scales": {
+    "length_m": 25,
+    "navigation_time_s": 80,
+    "cte_rmse_m": 0.1,
+    "jerk_rms_mps3": 8,
+    "planning_ms": 100,
+    "resource_ms": 2000
+  },
+  "weights": {
+    "length_m": 0.2,
+    "navigation_time_s": 0.2,
+    "cte_rmse_m": 0.25,
+    "jerk_rms_mps3": 0.1,
+    "planning_ms": 0.05,
+    "resource_ms": 0.2
+  },
+  "objectives": [
+    "length_m",
+    "cte_rmse_m",
+    "navigation_time_s",
+    "resource_ms"
+  ],
+  "note": "Resource is planning (solve only), smoother and accumulated local callback time per successful mission in ms. Bounds are fixed scale divisors from zero, no clipping. Use feasibility-first dominance. Only fully feasible candidates eligible. Sensitivity utility is mean of per-case feasible / (1+weighted normalized score), zero for invalid branches.",
+  "validation_rule": "Each search nominates the lowest-J member of its feasible training Pareto set. Compare these nominations over six validation routes. If any is fully feasible, rank by validation J then training J. Otherwise report no feasible validation winner and retain best training-feasible nominee by failure count then validation conditional J for a clearly labelled generalization diagnostic. Never use holdout to choose."
+}

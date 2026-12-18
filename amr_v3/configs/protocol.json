@@ -1,0 +1,95 @@
+{
+  "evidence": "Proposed",
+  "level": "Kinematic Simulation",
+  "vehicle": {
+    "model": "differential",
+    "wheel_radius_m": 0.08,
+    "track_m": 0.47697,
+    "v_max_mps": 0.8,
+    "confirmed_by": "車子參數, user-supplied, not independently calibrated",
+    "assumed": {
+      "length_m": 0.8,
+      "width_m": 0.6,
+      "center_offset_m": 0,
+      "omega_max_radps": 1.2,
+      "accel_mps2": 0.8,
+      "alpha_radps2": 2.4,
+      "wheel_speed_radps": 10,
+      "wheel_accel_radps2": 10,
+      "d_safe_m": 0.1,
+      "tau_s": 0.2,
+      "forward_only": true,
+      "allow_in_place": true
+    }
+  },
+  "world": {
+    "resolution_m": 0.05,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "unknown": "blocked",
+    "global_safety_pad_m": 0.06,
+    "global_cost_decay": 3,
+    "global_soft_extent_m": 0.85,
+    "local_cost_decay": 3,
+    "local_soft_extent_m": 0.7,
+    "local_cells": 110,
+    "sweep_step_m": 0.02
+  },
+  "control": {
+    "dt_s": 0.05,
+    "timeout_s": 180,
+    "stall_s": 12,
+    "goal_m": 0.05,
+    "goal_rad": 0.03490658503988659,
+    "stop_v_mps": 0.03,
+    "stop_w_radps": 0.06,
+    "cruise_mps": 0.45,
+    "downstream_speed_profile": "native",
+    "soft_deadline_s": 0.05,
+    "max_miss_fraction": 0.01,
+    "sensor_assumptions": {
+      "position_sigma_m": 0.01,
+      "heading_sigma_rad": 0.012,
+      "delay_ticks": 2,
+      "drop_probability": 0.08,
+      "slip_mean": 0.04,
+      "slip_sigma": 0.02
+    }
+  },
+  "search": {
+    "heading_bins": 32,
+    "position_bin_m": 0.1,
+    "primitive_m": 0.2,
+    "turn_radius_m": 1.0185916357881302,
+    "spin_penalty_m": 0.1,
+    "max_expanded": 500000,
+    "max_time_s": 5,
+    "skeleton_prune_m": 0.4,
+    "lambda_D": 1,
+    "d0_m": 0.75,
+    "lambda_S": 0.55,
+    "wv": 0.8,
+    "smac_radius_m": 0.5
+  },
+  "smoothing": {
+    "control_spacing_m": 0.35,
+    "knot": "clamped uniform degree 3",
+    "sample_step_m": 0.02,
+    "shortcut_max_m": 2.5,
+    "curvature_cap_per_m": 2.4,
+    "condition": "fixed position endpoints, free tangent, validate end rotations"
+  },
+  "simulator": {
+    "type": "kinematics only",
+    "physical_limits": "ASSUMED unless confirmed_by",
+    "maps": "synthetic",
+    "seed_map": 42,
+    "seed_optimizer": 1661,
+    "base_seed": 401,
+    "pilot_paired_n": 30,
+    "pilot_lhs": 30
+  }
+}

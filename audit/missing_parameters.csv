@@ -1,0 +1,17 @@
+parameter,unit,legacy_only,status,required_source,evidence,level
+length_width,m,0.8x0.6,ASSUMED,Navigation_Research.md L111 verify CAD,Proposed,Offline
+footprint_base_link_and_axle_offset,m,,TO_BE_IDENTIFIED,CAD and TF,Proposed,Offline
+d_safe,m,0.1,ASSUMED,L111 verify clearance policy,Proposed,Offline
+wheel_radius,m,0.1,ASSUMED,L135 loaded wheel calibration,Proposed,Offline
+track_width,m,0.5,ASSUMED,L135 turning calibration,Proposed,Offline
+v_max,m/s,0.6,ASSUMED,L135 drive limits,Proposed,Offline
+omega_max,rad/s,1.2,ASSUMED,L135 drive limits,Proposed,Offline
+accel_brake,m/s^2,,TO_BE_IDENTIFIED,drive specs,Proposed,Offline
+angular_accel,rad/s^2,,TO_BE_IDENTIFIED,drive specs,Proposed,Offline
+wheel_speed,rad/s,,TO_BE_IDENTIFIED,gear and motor specs,Proposed,Offline
+wheel_accel,rad/s^2,,TO_BE_IDENTIFIED,drive specs,Proposed,Offline
+reverse_spin_and_encoder_sign,bool,,TO_BE_IDENTIFIED,firmware and test,Proposed,Offline
+control_period,s,0.05,ASSUMED,L135 timestamp logs,Proposed,Offline
+latency_and_slip,s_and_ratio,,TO_BE_IDENTIFIED,odom logs,Proposed,Offline
+inflation_unknown_map_origin,policy,,TO_BE_IDENTIFIED,shared YAML and map,Proposed,Offline
+PID_MPC_solver_and_weights,mixed,,TO_BE_IDENTIFIED,identification and design,Proposed,Offline

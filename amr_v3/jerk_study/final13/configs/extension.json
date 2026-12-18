@@ -1,0 +1,134 @@
+{
+  "architecture": {
+    "G10": "G10",
+    "G11": "G11",
+    "G12": "G12",
+    "G6J": "G6",
+    "G8J": "G8",
+    "G11J": "G11"
+  },
+  "fixed": {
+    "G10": {},
+    "G11": {},
+    "G12": {},
+    "G6J": {
+      "observer": true,
+      "adapt_scale": true,
+      "window_m": 1.22,
+      "guard": true,
+      "jerk_control": true,
+      "fine_dock": true,
+      "heading_gain": 0.06954782033750871,
+      "pos_gain": 0.081,
+      "long_gain": 0.23,
+      "jv": 1.3370560076803468,
+      "jw": 16.055797502430153,
+      "av": 0.5956460966756026,
+      "aw": 1.85,
+      "gv": 4.619620430390072,
+      "gw": 7.509985907489861,
+      "inner_yaw": 0.005,
+      "approach_v": 0.27851839519941185,
+      "approach_k": 1.839243278620289,
+      "offset_m": 0.016,
+      "park_m": 0.04
+    },
+    "G8J": {
+      "reg_radius": 0.65,
+      "observer": true,
+      "adapt_scale": true,
+      "window_m": 1.22,
+      "guard": true,
+      "jerk_control": true,
+      "fine_dock": true,
+      "heading_gain": 0.06954782033750871,
+      "pos_gain": 0.081,
+      "long_gain": 0.23,
+      "jv": 1.3370560076803468,
+      "jw": 16.055797502430153,
+      "av": 0.5956460966756026,
+      "aw": 1.85,
+      "gv": 4.619620430390072,
+      "gw": 7.509985907489861,
+      "inner_yaw": 0.005,
+      "approach_v": 0.27851839519941185,
+      "approach_k": 1.839243278620289,
+      "offset_m": 0.016,
+      "park_m": 0.04
+    },
+    "G11J": {
+      "reg_radius": 0.65,
+      "Kp": 0.3,
+      "Ki": 0.32,
+      "Kd": 0.002,
+      "R": 0.16,
+      "S": 0.15,
+      "guard": true,
+      "observer": true,
+      "jerk_control": true,
+      "preview": true,
+      "N": 11,
+      "window_m": 1.22,
+      "adapt_scale": true,
+      "fine_dock": true,
+      "offset_m": 0.016,
+      "park_m": 0.04,
+      "inner_yaw": 0.005,
+      "long_gain": 0.23,
+      "pos_gain": 0.081,
+      "Q_theta": 9.0,
+      "aw": 1.85,
+      "jv": 1.3370560076803468,
+      "gv": 4.619620430390072,
+      "av": 0.5956460966756026,
+      "gw": 7.509985907489861,
+      "jw": 16.055797502430153,
+      "approach_k": 1.839243278620289,
+      "approach_v": 0.27851839519941185,
+      "filter_s": 0.1988814749155633,
+      "heading_gain": 0.06954782033750871,
+      "align": 0.11557470942148795,
+      "guide_gain": 0.6364959106803659
+    }
+  },
+  "factors": {
+    "G10": [
+      "speed",
+      "Kp",
+      "lambda_D",
+      "lambda_S"
+    ],
+    "G11": [
+      "speed",
+      "lookahead",
+      "lambda_D",
+      "lambda_S"
+    ],
+    "G12": [
+      "speed",
+      "Kp",
+      "lambda_D",
+      "lambda_S"
+    ],
+    "G6J": [
+      "speed",
+      "lookahead",
+      "cost_penalty",
+      "primitive_radius_m"
+    ],
+    "G8J": [
+      "speed",
+      "lookahead",
+      "lambda_D",
+      "lambda_S"
+    ],
+    "G11J": [
+      "speed",
+      "lookahead",
+      "lambda_D",
+      "lambda_S"
+    ]
+  },
+  "pilot_hash": "784964f549bbeee84ca09408d65e47f371892fc8c04826e138c4e51f421a3d47",
+  "note": "Proposed, Kinematic Simulation. J = adaptive command odometry, actuator governor, contiguous RPP window, precision approach. G11J adds PID and MPC preview. G10-G12 use original common dock. Original P9 factors, search budget and scoring retained. Pilot engineering not counted as optimizer calls."
+}

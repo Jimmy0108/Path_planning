@@ -1,0 +1,18 @@
+[
+  {
+    "variant": "G11J",
+    "feasible": false,
+    "infeasibility": "timeout",
+    "distance_m": 2.5345291840786555,
+    "elapsed_s": 180.0,
+    "detours": 0
+  },
+  {
+    "variant": "G13",
+    "feasible": true,
+    "infeasibility": "",
+    "distance_m": 10.284975711456008,
+    "elapsed_s": 24.75,
+    "detours": 1
+  }
+]

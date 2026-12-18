@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>AMR｜導航實驗回放</title>
+<style>body{background:#eef3f5;color:#17334a;font:15px system-ui;margin:0}header{background:#102e43;color:white;padding:12px 3%;position:sticky;top:0;z-index:2}button,select{padding:7px 13px;border:none;border-radius:5px;margin:3px;cursor:pointer;color:#132d42}button{background:#a3e6dc}input{width:23%;vertical-align:middle}main{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 3%}article{background:white;border-radius:8px;padding:7px 12px;cursor:pointer}canvas{display:block;width:100%;height:21vh}small{color:#58717e}b{color:#006f6a}em{font-style:normal;color:#b03232}p{margin:8px 3%}article.big{grid-column:1/-1}article.big canvas{height:62vh}@media(max-width:850px){main{grid-template-columns:1fr}}body:has(main article:nth-child(12)) canvas{height:16vh}</style>
+<header><strong>AMR　導航實驗</strong>　<button id="all">全部地圖</button><select id="sel"></select><button id="play">暫停</button><button id="restart">重播</button><select id="rate"><option>1</option><option selected>2</option><option>4</option></select>× <input id="seek" type="range" min="0" step=".05"><span id="time"></span></header>
+<p id="note"></p><main></main><p>藍車與青線為實際模擬軌跡，橙線為參考線，粉紅圓為行人，綠點與橙星為起終點。每格於紀錄結束時定格。點圖放大或縮回。Proposed · Kinematic Replay · 每步 0.05 秒</p>
+<script>
+const [maps,sets]=DATA_HERE;
+const $=x=>document.getElementById(x),main=document.querySelector('main'),sel=$('sel'),seek=$('seek');
+const groups=['NavFn + DWB','A* + RPP','A* + DWB †','A* + MPPI','Smac 2D + RPP','Smac Hybrid + RPP','Voronoi A* + PID/MPC','Hybrid V3 + RPP','Hybrid V3 + MPPI'];
+for(let k of [...Object.keys(sets),'全部地圖'])sel.add(new Option(k,k));
+let cards=[],t=0,run=true,prev=performance.now(),end;
+function show(k){
+ sel.value=k;t=0;main.innerHTML='';cards=[];end=1;
+ const overview=k==='全部地圖';
+ $('note').textContent=overview?'12 張合成地圖 · 點選地圖開啟九組同場景回放。Block 與 Test 無正式閉迴路比較。':k==='最佳選例'?'各組保留集最低加權成本 J，場景與種子不同，僅供展示。G7 無可行解，展示抵達案例，紅圈標出角加速度峰值。† G3 驗證未全過。':k==='失敗例'?'每組一筆不可行案例，優先展示監督停車。末端角度超差以 2° 判定。':'同場景配對 · '+(k.startsWith('H')?'保留集種子 2001':'開發種子 401')+' · † G3 在 P9 驗證未全過。';
+ for(const r of overview?Object.keys(maps).map(m=>({m})):sets[k]){
+ const m=maps[r.m],el=document.createElement('article'),n=+r.g?.slice(1)-1;
+ el.innerHTML='<strong>'+(overview?r.m+'　'+m.t:r.g+'　'+groups[n]+'　'+r.m)+'</strong>　'+(overview?'':(r.ok?'<b>':'<em>')+r.status+(r.ok?'</b>':'</em>'))+'<canvas width="800" height="390"></canvas><small></small>';
+ main.append(el);el.onclick=()=>{let v=Object.keys(sets).find(z=>z.startsWith(r.m+' '));if(overview&&v){show(v);window.scrollTo(0,0)}else{el.classList.toggle('big');el.scrollIntoView({block:'center'})}};
+ const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),cap=el.querySelector('small');
+ if(!overview)end=Math.max(end,(r.tr.length-1)*.05);
+ cards.push(()=>{let j=overview?0:Math.min(Math.round(t*20),r.tr.length-1),z=r.tr?.[j],T=j*.05;
+ const c=ctx,w=cv.width,h=cv.height,S=Math.min((w-12)/m.w,(h-12)/m.h);
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(S,0,0,-S,(w-m.w*S)/2,(h+m.h*S)/2);
+ c.fillStyle='#eff5f7';c.fillRect(0,0,m.w,m.h);c.fillStyle='#304b5e';for(let [x,y,X,Y] of m.walls)c.fillRect(x,y,X-x,Y-y);
+ if(r.m==='Door'&&(overview||z?.[6])){c.fillStyle='#da841f';c.fillRect(7.4,4.1,.25,1.8)}
+ function dot(x,y,R,color){c.beginPath();c.arc(x,y,R,0,7);c.fillStyle=color;c.fill()}
+ function line(a,color,l){c.beginPath();for(let [x,y] of a)c.lineTo(x,y);c.lineWidth=l;c.strokeStyle=color;c.stroke()}
+ if(!overview){line(r.ref,'#ec9a34',.068);if(z)line(r.tr.slice(0,j+1),'#00a599',.085)}
+ for(let p of overview?m.pairs:[[...r.s,...r.e]]){dot(p[0],p[1],.15,'#02916d');c.fillStyle='#e6800e';c.font='.7px sans-serif';c.save();c.translate(p[3],p[4]);c.scale(1,-1);c.fillText('★',-.31,.22);c.restore()}
+ for(let [x,y,R,u,v] of r.actors||[]){x+=T*u;y+=T*v;if(x>.2+R&&y>.2+R&&x<m.w-.2-R&&y<m.h-.2-R)dot(x,y,R,'#d94271')}
+ if(z){c.save();c.translate(z[0],z[1]);c.rotate(z[2]);if(r.g==='G7'&&k==='最佳選例'&&Math.abs(j-r.peak)<9)dot(0,0,.7,'#dc4646');c.fillStyle='#0060ab';c.fillRect(-.4,-.3,.8,.6);line([[-.1,.2],[.25,0],[-.1,-.2]],'white',.09);c.restore()}
+ cap.textContent=overview?m.w+' × '+m.h+' m　'+m.pairs.length+' 組起終點':r.id+(z?'　'+T.toFixed(2)+' s　'+z[3].toFixed(2)+' m/s　淨空 '+z[4].toFixed(2)+' m':'　無執行軌跡');
+ });}
+ seek.max=end;cards.forEach(f=>f())
+}
+sel.onchange=()=>show(sel.value);$('all').onclick=()=>show('全部地圖');$('restart').onclick=()=>t=0;
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'暫停':'播放'};
+seek.oninput=()=>{t=+seek.value;if(run)$('play').click()};
+show(location.hash==='#maps'?'全部地圖':'最佳選例');
+setInterval(()=>{let now=performance.now();if(run)t+=Math.min(.15,(now-prev)/1000)*+$('rate').value;prev=now;if(t>end+1)t=0;seek.value=t;$('time').textContent=Math.min(t,end).toFixed(2)+' s';if(sel.value!=='全部地圖')cards.forEach(f=>f())},50)
+</script></html>

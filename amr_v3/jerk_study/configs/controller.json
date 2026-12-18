@@ -1,0 +1,55 @@
+{
+  "origin": "Proposed, simulated gains only. No OEM gains or device calibration.",
+  "profile": {
+    "speed_mps": 0.45,
+    "chord_half_m": 0.13,
+    "curve_preview_m": 0.3,
+    "curvature_gain": 0.22,
+    "floor_speed_mps": 0.11,
+    "terminal_radius_m": 0.32,
+    "align_rad": 0.34,
+    "turn_proportional": 2.8,
+    "position_proportional": 1.6,
+    "brake_tolerance_m": 0.036
+  },
+  "PID_MPC": {
+    "N": 20,
+    "Q_x": 8,
+    "Q_y": 100,
+    "Q_theta": 12,
+    "terminal_scale": 3,
+    "R": 0.35,
+    "S": 0.2,
+    "Kp": 0.5,
+    "Ki": 2.5,
+    "Kd": 0.01,
+    "integral_contribution_max_mps": 0.1,
+    "derivative_tau_s": 0.1,
+    "iterations": 60,
+    "tolerance": 0.001,
+    "omega_N_assumption": 0
+  },
+  "response": {
+    "equation": "first order speed after request and slew limit, ZOH exact constant twist",
+    "tau_s": 0.2
+  },
+  "modes": {
+    "native": "ROS plugin command plus common physical limiter and final brake",
+    "shared": "native cruise, common final approach and heading alignment within 0.32 m",
+    "fixed": "common arclength speed plus identical alignment and final approach, retain plugin yaw"
+  },
+  "safety": {
+    "braking_monitor": true,
+    "minimum_step_m": 0.02,
+    "margin_m": 0.1
+  },
+  "events": {
+    "door_min_s": 12,
+    "door_max_s": 19,
+    "door_signal_confirm_ticks": 3,
+    "door_wait_max_s": 25,
+    "stale_after_s": 0.25,
+    "yield_horizon_s": 2.6,
+    "yield_buffer_m": 0.22
+  }
+}

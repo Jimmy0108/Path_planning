@@ -1,0 +1,22 @@
+parameter,nominal,unit,provenance,source,evidence,level
+wheel_radius,0.08,m,USER_SUPPLIED,車子參數 80 mm,Proposed,Offline
+wheel_separation,0.47697,m,USER_SUPPLIED,車子參數 476.97 mm,Proposed,Offline
+map_resolution,0.05,m/cell,USER_SUPPLIED,車子參數,Proposed,Offline
+v_max,0.8,m/s,USER_SUPPLIED,車子參數,Proposed,Offline
+drive,differential,model,USER_SUPPLIED,車子參數,Proposed,Offline
+pilot_budget,30,candidates,USER_SUPPLIED_RANGE,車子參數 30-50 per group,Proposed,Offline
+length,0.8,m,ASSUMED,Navigation_Research.md L111,Proposed,Offline
+width,0.6,m,ASSUMED,Navigation_Research.md L111,Proposed,Offline
+track_center_offset,0,m,ASSUMED,reference at rectangle center,Proposed,Offline
+margin,0.1,m,ASSUMED,Navigation_Research.md L111,Proposed,Offline
+omega_max,1.2,rad/s,ASSUMED,Navigation_Research.md L135,Proposed,Offline
+dt,0.05,s,ASSUMED,Navigation_Research.md L135,Proposed,Offline
+tau,0.2,s,ASSUMED,synthetic first-order lag,Proposed,Offline
+accel_and_brake,0.8,m/s^2,ASSUMED,v_max in 1 s,Proposed,Offline
+angular_accel,2.4,rad/s^2,ASSUMED,omega_max in 0.5 s,Proposed,Offline
+wheel_rate_limit,10,rad/s,ASSUMED,straight v_max/r used as conservative test envelope,Proposed,Offline
+wheel_accel_limit,10,rad/s^2,ASSUMED,wheel_rate_limit in 1 s,Proposed,Offline
+hardware_footprint,,m,TO_BE_IDENTIFIED,CAD and loaded measurement,Proposed,Offline
+driver_scale,,native_to_rad/s,TO_BE_IDENTIFIED,tzagv_ws/reviewed/motion_onsite.yaml,Proposed,Offline
+verified_stopping_curve,,m,TO_BE_IDENTIFIED,under load across floor conditions,Proposed,Offline
+actual_imu_odom_noise_and_latency,,SI,TO_BE_IDENTIFIED,synchronized sensor and command records,Proposed,Offline

@@ -1,0 +1,12 @@
+   12 Passed, 0 Failed, 0 Incomplete.
+MATLAB verified 256 polygon fixtures, Eq34, endpoints and no corner cutting.
+arc, sharp turn, moving disc, projection PASS
+Eq32/33 signs, moving reference translation and rotation, branch wrap, Eq34 indexing PASS
+PASS delayed observations and repeated stamps
+PASS governor, ideal and lagged actuators, immediate yield
+PASS contiguous 5 cm RPP samples, terminal support
+PASS causal travel scale and precise dock acceptance
+LHS, Morris, Sobol, independent Pareto feasibility check PASS
+All parameters active. Candidate counts, feasibility and validation selection passed.
+All acceptance checks passed.
+PASS moving reference, 125 feed-gradient checks, max error 5.443768547053196e-09 and zero-error straight preview
