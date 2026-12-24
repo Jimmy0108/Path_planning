@@ -14,5 +14,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Compare frozen evidence with the base commit
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          archive=records/2026-12-18
+          git show "$BASE:$archive/SHA256SUMS" > "$RUNNER_TEMP/base-manifest"
+          protected=("$archive")
+          while IFS= read -r line || [[ -n "$line" ]]; do
+            protected+=("${line#*  }")
+          done < "$RUNNER_TEMP/base-manifest"
+          git --literal-pathspecs diff --no-ext-diff --exit-code --name-status "$BASE" HEAD -- "${protected[@]}"
       - run: python3 tools/verify.py
       - run: python3 -m compileall -q tools amr_v3 p0p2
