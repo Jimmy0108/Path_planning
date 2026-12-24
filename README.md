@@ -1,24 +1,57 @@
-# Path_planning · 室內差速 AMR 導航實驗
+<div align="center">
 
-本專案比較室內 AMR 的全域規劃、循跡平順性與動態避障。研究問題是：在保留靜態循跡精度的條件下，預測迎面衝突和產生局部繞行路徑，能否讓車輛完成更多任務？
+# Path Planning｜室內差速 AMR 導航研究
 
-**目前為運動學模擬。** 行人狀態由模擬器提供。實車驗證前仍需量測底盤、定位、感知與制動延遲。本倉庫的驗證入口不發送實車控制命令。
+**行人擋住原路徑時，機器人該等，還是繞？**
 
-[兩組比較 Excel 與架構圖](reports/G11J_G13_turn.xlsx) · [完整研究 Excel](reports/AMR_review.xlsx) · [底盤參數 PDF](reports/AMR_turn.pdf) · [行人同步回放](reports/ped_replay.html) · [各地圖最佳回放](reports/best_maps.html) · [本次紀錄](records/2026-12-18/README.md)
+[![Research checks](https://github.com/Jimmy0108/Path_planning/actions/workflows/evidence.yml/badge.svg)](https://github.com/Jimmy0108/Path_planning/actions/workflows/evidence.yml)
+[![Kinematic simulation](https://img.shields.io/badge/Simulation-Kinematic-115E59)](#研究邊界)
+[![Control](https://img.shields.io/badge/Control-20_Hz-526F16)](#運算時間)
+[![Archive](https://img.shields.io/badge/Archive-52_batches-724A95)](reports/inventory.csv)
 
-請下載 Excel 與 HTML 後在本機開啟。Excel 的「歷代比較」列出 20 組搭配，另有「兩組差異」、「G11-J 架構圖」、「G13 架構圖」和「核心結果摘要」。
+[演算法演進](#演算法演進) · [實驗比較](#核心結果) · [控制流程](#g11-j-架構) · [重現實驗](#第一次使用) · [研究下載](#研究下載) · [雙人協作](#雙人協作)
 
-[核心結果](#核心結果) · [第一次使用](#第一次使用) · [下次接續測試](#下次接續測試) · [雙人協作](#雙人協作)
+</div>
+
+在 90 對完整干擾測試中，**G13 比 G11-J 多通過 30 趟**，全部來自多人交會。兩組在靜態走廊、柱列與螺旋地圖的循跡誤差相同。G13 改變的是出發與受阻時的決策，保留原來的循跡控制器。
+
+![完整干擾合格趟數。雙人穿越兩組均 27，多人交會由 0 增至 30，電梯門兩組均 30。](docs/figures/paired.svg)
+
+> **證據範圍**　這是運動學模擬，行人狀態由模擬器提供。59,244 筆是歷年封存資料的總列數。下列比較只使用指定測試批次，未進行實車量測。
+
+## 演算法演進
+
+[歷代比較工作表](reports/G11J_G13_turn.xlsx) 收錄 20 組搭配。下表依研究問題整理，各組包含平行對照與拆除部分模組的測試。
+
+| 研究問題 | 組別與設計 | 這一步能比較什麼 |
+|---|---|---|
+| 如何建立基準？ | **G1–G6** 從 NavFn、網格 A* 到 Smac 2D、Smac Hybrid A* | G2、G3、G4 固定網格 A*，分別搭配 RPP、DWB、MPPI，分開觀察追蹤器的影響 |
+| 規劃成功就能抵達嗎？ | **G7** 重建 Voronoi A* 與 PID/MPC。**G8、G9** 用距離場與骨架引導 Hybrid A* | G7 全部找到路徑，卻沒有一趟通過完整驗收。G8、G9 用同一規劃架構比較 RPP 與 MPPI |
+| 如何分配速度與轉向？ | **G10** 直接用 PID/MPC 追蹤。**G11** 加入 RPP 參考。**G12** 嘗試最多八條五次多項式繞行路徑 | 將循跡控制與受阻時的路徑選擇分開檢查 |
+| 如何減少速度突變？ | **G6+、G11+** 補償致動限制。**G6-J、G8-J、G11-J** 加入估測、Jerk 限制與精準停靠 | G8matched 移除 PID/MPC，G11shared 改回共用停靠，協助拆解整套方法的效果 |
+| 如何處理持續阻塞？ | **G13** 沿用 G11-J 凍結參數，加入迎面預判、延後出發和局部繞行 | 相同種子比較是否通過，再看等待時間和額外路程。單靠兩組比較無法分離等待與繞行各自的貢獻 |
+
+```mermaid
+flowchart LR
+    A["Hybrid A* + Voronoi"] --> B["S1 平滑與驗證"]
+    B --> C{"預測路徑受阻"}
+    C -->|否| D["RPP 參考 → PID 線速與 MPC 轉向"]
+    C -->|G11-J| E["沿原路等待"]
+    C -->|G13| F["先判斷出發時機，再評估繞行"]
+    F -->|無可行路徑| E
+    F -->|通過檢查| D
+    E --> C
+    D --> G["限制 Jerk、差速分配與停靠"]
+    style F fill:#ccfbf1,color:#115e59,stroke:#0d9488
+```
 
 ## 核心結果
-
-**G11-J 適合先驗證循跡與停靠，G13 適合接著驗證行人避障。** 在相同的 291 趟靜態模擬中，兩組全數合格，平均循跡偏移均為 0.307 cm。加入迎面等待和主動繞行後，G13 在完整動態測試多完成 30 趟，改善全部來自多人交會。
 
 [動態任務](#動態任務) · [靜態性能](#靜態性能) · [運算時間](#運算時間) · [G11-J 架構](#g11-j-架構) · [G13 架構](#g13-架構) · [重跑測試](#下次接續測試)
 
 ### 動態任務
 
-每格為合格趟數／總趟數。完整干擾包含定位延遲、掉訊、雜訊、打滑與致動器延遲。
+每格為合格趟數／總趟數。逐趟需同時符合 `success` 和 `ground_within_envelope`。完整干擾包含定位延遲、掉訊、雜訊、打滑與致動器延遲。
 
 | 場景 | G11-J | G13 | 如何解讀 |
 |---|---:|---:|---|
@@ -135,6 +168,12 @@ flowchart TD
 
 [規劃與地圖](amr_v3/jerk_study/final13/planning.py) · [衝突預測](amr_v3/jerk_study/final13/events.py) · [繞行決策](amr_v3/jerk_study/final13/detour.py) · [估測、控制與停靠](amr_v3/jerk_study/final13/motion.py) · [差速分配](amr_v3/jerk_study/final13/control.py)
 
+## 研究下載
+
+[兩組比較 Excel 與架構圖](reports/G11J_G13_turn.xlsx) · [完整研究 Excel](reports/AMR_review.xlsx) · [底盤參數 PDF](reports/AMR_turn.pdf) · [行人同步回放](reports/ped_replay.html) · [各地圖最佳回放](reports/best_maps.html) · [本次紀錄](records/2026-12-18/README.md)
+
+請下載 Excel 與 HTML 後在本機開啟。Excel 的「歷代比較」列出 20 組搭配，另有「兩組差異」、「G11-J 架構圖」、「G13 架構圖」和「核心結果摘要」。
+
 ## 第一次使用
 
 ### 只驗證歷史資料
@@ -234,4 +273,4 @@ git push -u origin HEAD
 2. 附上基準與候選版本的 commit、地圖、種子、凍結參數、執行指令及失敗案例。保留 [歷史封存](records/2026-12-18) 與原始校驗清單，新研究另存新版本。
 3. **可自行合併，互審選用。** 主線更新時先選 **Update branch**，解決衝突並重測。等 `evidence` 通過、討論解決後選 **Squash and merge**。用 **Delete branch** 清理本次分支，雙方再切回 main 並同步。
 
-**檢查範圍**　CI 查核歷史證據與 Python 語法。控制器變更另依[第一次使用](#第一次使用)執行建置、測試和配對模擬。區分運動學模擬、離線計算與實車量測，未執行項目請明列。
+**檢查範圍**　PR 先比對主線基準提交的封存目錄和清單所列檔案，再查核歷史證據與 Python 語法。控制器變更另依[第一次使用](#第一次使用)執行建置、測試和配對模擬。區分運動學模擬、離線計算與實車量測，未執行項目請明列。
