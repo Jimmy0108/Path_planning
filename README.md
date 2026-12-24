@@ -8,6 +8,8 @@
 
 請下載 Excel 與 HTML 後在本機開啟。Excel 的「歷代比較」列出 20 組搭配，另有「兩組差異」、「G11-J 架構圖」、「G13 架構圖」和「核心結果摘要」。
 
+[核心結果](#核心結果) · [第一次使用](#第一次使用) · [下次接續測試](#下次接續測試) · [雙人協作](#雙人協作)
+
 ## 核心結果
 
 **G11-J 適合先驗證循跡與停靠，G13 適合接著驗證行人避障。** 在相同的 291 趟靜態模擬中，兩組全數合格，平均循跡偏移均為 0.307 cm。加入迎面等待和主動繞行後，G13 在完整動態測試多完成 30 趟，改善全部來自多人交會。
@@ -201,3 +203,35 @@ cd amr_v3/jerk_study/final13
 ## 研究邊界
 
 G7 是依 [Cao 等人，IET ITS 2026](https://doi.org/10.1049/itr2.70224) 重建的對照，論文未完整指定局部規劃器。Eq.(24) 使用到骨架的距離，修正版 Eq.(32)–(35) 保留移動參考項。參閱[數學驗證](reports/math_validation_report.md)、[控制方法](reports/algorithm_notes.md)與[車體來源](reports/vehicle_parameters.csv)。輪半徑 0.08 m、輪距 0.47697 m、最大線速 0.8 m/s 由使用者提供。外框、轉向與制動限制仍屬模擬假設。
+
+## 雙人協作
+
+每項演算法改動從最新 `main` 開一個分支。先約定基準、輸入單位和成功條件。單純改種子重跑時，用新的輸出目錄保存結果。
+
+| 任務範例 | 建議分支 | 驗收重點 |
+|---|---|---|
+| 改善迎面繞行 | `feat/pedestrian-detour` | 同地圖、同種子配對比較成功、碰撞、逾時與繞行次數 |
+| 改善停靠平順性 | `feat/docking-jerk` | 固定初速及取樣週期，列出停靠誤差、耗時與 Jerk 算法 |
+| 補測試案例 | `test/crossing-regression` | 保留原始基準，記錄失敗種子及重跑指令 |
+
+### 從開分支到合併
+
+在乾淨的本機副本執行以下範例。兩人可分別開發控制器與測試，各自推送。
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c feat/pedestrian-detour
+# 編輯程式後，驗證封存資料並檢查本次差異
+python3 tools/verify.py
+git add -p
+git diff --cached
+git commit -m "feat: refine pedestrian detour selection"
+git push -u origin HEAD
+```
+
+1. 新增檔案請另用 `git add 檔案路徑`。到 GitHub **Pull requests → New pull request**，base 選 `main`，compare 選自己的分支。
+2. 附上基準與候選版本的 commit、地圖、種子、凍結參數、執行指令及失敗案例。保留 [歷史封存](records/2026-12-18) 與原始校驗清單，新研究另存新版本。
+3. **可自行合併，互審選用。** 主線更新時先選 **Update branch**，解決衝突並重測。等 `evidence` 通過、討論解決後選 **Squash and merge**。用 **Delete branch** 清理本次分支，雙方再切回 main 並同步。
+
+**檢查範圍**　CI 查核歷史證據與 Python 語法。控制器變更另依[第一次使用](#第一次使用)執行建置、測試和配對模擬。區分運動學模擬、離線計算與實車量測，未執行項目請明列。
